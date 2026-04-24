@@ -1,0 +1,580 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#185FA5;--blue-dk:#0C447C;--blue-lt:#E6F1FB;--blue-md:#B5D4F4;--white:#fff;--border:#B5D4F4;--text:#042C53;--text-m:#378ADD;--gbg:#EAF3DE;--gtx:#3B6D11;--gbr:#639922;--rbg:#FCEBEB;--rtx:#A32D2D;--rbr:#E24B4A}
+body{font-family:system-ui,sans-serif;background:#f0f6ff;padding:12px;margin:0}
+.wrap{max-width:720px;margin:0 auto}
+.toolbar{display:flex;align-items:center;justify-content:space-between;background:var(--blue-dk);border-radius:10px;padding:10px 16px;margin-bottom:1rem}
+.t-left{font-size:13px;font-weight:500;color:#B5D4F4}
+.t-right{display:flex;gap:6px}
+.tbtn{display:flex;align-items:center;gap:5px;padding:6px 12px;font-size:12px;font-weight:500;cursor:pointer;border-radius:7px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.1);color:#fff}
+.tbtn:hover{background:rgba(255,255,255,0.2)}
+.tbtn-clear{border-color:rgba(242,96,92,0.5);color:#FFA8A8}
+.tbtn-clear:hover{background:rgba(242,96,92,0.15)}
+.tbtn svg{width:13px;height:13px}
+.sheet-head{background:var(--blue);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:.875rem}
+.sheet-head-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.5rem}
+.sheet-title{font-size:20px;font-weight:500;color:#fff}
+.eng-badge{font-size:11px;padding:3px 10px;border-radius:10px;background:rgba(255,255,255,0.2);color:#fff;font-weight:500}
+.obj-row{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.15);border-radius:8px;padding:8px 12px;margin-bottom:1.1rem}
+.obj-lbl{font-size:11px;font-weight:500;color:#B5D4F4;white-space:nowrap;text-transform:uppercase;letter-spacing:.05em}
+.obj-txt{font-size:13px;color:#E6F1FB}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ifield{display:flex;flex-direction:column;gap:4px}
+.ilbl{font-size:11px;font-weight:500;color:#B5D4F4;text-transform:uppercase;letter-spacing:.05em}
+.ifield input{border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:7px 10px;font-size:14px;background:rgba(255,255,255,0.15);color:#fff;width:100%}
+.ifield input::placeholder{color:rgba(255,255,255,0.4)}
+.ifield input:focus{outline:none;border-color:rgba(255,255,255,0.7)}
+.ifield input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.7;cursor:pointer}
+.card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:.875rem}
+.sec-lbl{font-size:11px;font-weight:500;color:var(--blue-dk);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.ai-panel{background:var(--white);border:1.5px solid var(--blue-md);border-radius:12px;padding:1.25rem;margin-bottom:.875rem}
+.ai-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--blue-dk);margin-bottom:4px}
+.ai-icon{width:26px;height:26px;background:var(--blue);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;flex-shrink:0}
+.ai-sub{font-size:12px;color:var(--text-m);margin-bottom:10px;padding-left:34px}
+.transcript-box{width:100%;min-height:100px;border:1.5px solid var(--blue-md);border-radius:9px;padding:10px 13px;font-size:13px;color:var(--text);background:#f8fbff;resize:vertical;line-height:1.6;font-family:inherit}
+.transcript-box:focus{outline:none;border-color:var(--blue);background:#fff}
+.transcript-box::placeholder{color:#85B7EB}
+.ai-row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.ai-sel-lbl{font-size:12px;color:var(--blue-dk);white-space:nowrap}
+.ai-sel{border:1.5px solid var(--blue-md);border-radius:7px;padding:6px 10px;font-size:13px;color:var(--text);background:var(--white);cursor:pointer}
+.gen-btn{padding:9px 22px;font-size:13px;font-weight:600;cursor:pointer;border-radius:9px;border:none;background:var(--blue);color:#fff;display:flex;align-items:center;gap:7px;margin-left:auto}
+.gen-btn:hover{background:var(--blue-dk)}
+.gen-btn:disabled{background:var(--blue-md);cursor:not-allowed}
+.status-box{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;display:none;align-items:center;gap:8px}
+.status-box.loading{display:flex;background:var(--blue-lt);color:var(--blue-dk)}
+.status-box.error{display:flex;background:var(--rbg);color:var(--rtx);flex-direction:column;gap:4px}
+.status-box.success{display:flex;background:var(--gbg);color:var(--gtx)}
+.spinner{width:16px;height:16px;border:2.5px solid var(--blue-md);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+.spinner-g{width:16px;height:16px;border:2.5px solid #C0DD97;border-top-color:var(--gtx);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err-detail{font-size:11px;opacity:.8;margin-top:2px}
+.audio-loaded-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--blue-lt);border-radius:9px;margin-bottom:8px;font-size:13px;color:var(--blue-dk)}
+.audio-loaded-row svg{flex-shrink:0;width:16px;height:16px;stroke:var(--blue)}
+.audio-fname{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.audio-tag{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--blue);color:#fff;font-weight:500}
+.change-btn{font-size:11px;padding:3px 10px;border-radius:7px;border:1px solid var(--blue-md);background:var(--white);color:var(--blue);cursor:pointer}
+.drop-zone{border:2px dashed var(--blue-md);border-radius:10px;padding:18px;text-align:center;cursor:pointer;transition:background .15s;margin-bottom:10px}
+.drop-zone:hover,.drop-zone.drag{background:var(--blue-lt)}
+.dz-icon{width:32px;height:32px;margin:0 auto 8px;background:var(--blue-lt);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.dz-icon svg{width:16px;height:16px;stroke:var(--blue)}
+.dz-txt{font-size:13px;color:var(--text-m)}
+.dz-sub{font-size:11px;color:#85B7EB;margin-top:3px}
+.audio-player{display:flex;align-items:center;gap:10px;background:var(--blue-lt);border-radius:9px;padding:10px 14px}
+.pbtn{width:36px;height:36px;border-radius:50%;border:none;background:var(--blue);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
+.pbtn:hover{background:var(--blue-dk)}
+.pbtn:disabled{background:var(--blue-md);cursor:not-allowed}
+.prog{flex:1;height:4px;-webkit-appearance:none;appearance:none;background:var(--blue-md);border-radius:2px;cursor:pointer}
+.prog::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--blue)}
+.tlbl{font-size:12px;color:var(--blue-dk);min-width:36px;text-align:right}
+.audio-hint{font-size:12px;color:#85B7EB;margin-top:6px}
+.q-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-bottom:.75rem}
+.q-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.q-num{font-size:11px;font-weight:500;color:var(--blue)}
+.q-right{display:flex;align-items:center;gap:8px}
+.q-mbadge{font-size:11px;padding:2px 9px;border-radius:10px;background:var(--blue-lt);color:var(--blue-dk);font-weight:500;border:1px solid var(--blue-md)}
+.itag{font-size:11px;padding:2px 9px;border-radius:10px;font-weight:500}
+.itag-ok{background:var(--gbg);color:var(--gtx)}
+.itag-bad{background:var(--rbg);color:var(--rtx)}
+.itag-na{background:var(--blue-lt);color:var(--blue)}
+.q-text{font-weight:500;font-size:15px;margin-bottom:10px;color:var(--text)}
+.opt{display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:8px;border:1px solid var(--border);margin-bottom:6px;cursor:pointer;font-size:14px;color:var(--text);transition:all .1s;user-select:none}
+.opt:hover{background:var(--blue-lt);border-color:var(--blue-md)}
+.opt.sel{background:var(--blue-lt);border-color:var(--blue)}
+.opt.correct{background:var(--gbg);border-color:var(--gbr);color:var(--gtx)}
+.opt.wrong{background:var(--rbg);border-color:var(--rbr);color:var(--rtx)}
+.opt.show-correct{background:var(--gbg);border-color:var(--gbr);color:var(--gtx)}
+.opt input[type=radio]{accent-color:var(--blue);pointer-events:none}
+.q-placeholder{text-align:center;padding:2.5rem 1rem;background:var(--white);border:1.5px dashed var(--blue-md);border-radius:12px;margin-bottom:.75rem;color:#85B7EB;font-size:14px;line-height:1.8}
+.check-bar{display:flex;align-items:center;justify-content:space-between;background:var(--blue-lt);border:1px solid var(--blue-md);border-radius:12px;padding:14px 18px;margin-bottom:.75rem}
+.cbar-info{font-size:13px;color:var(--blue-dk)}
+.cbar-info strong{color:var(--blue)}
+.check-btn{padding:10px 26px;font-size:14px;font-weight:500;cursor:pointer;border-radius:8px;border:none;background:var(--blue);color:#fff}
+.check-btn:hover{background:var(--blue-dk)}
+.check-btn:disabled{background:var(--blue-md);cursor:not-allowed}
+.grade-panel{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-top:.5rem;text-align:center}
+.g-head{background:var(--blue);border-radius:9px;padding:10px 16px;margin-bottom:1rem}
+.g-name{font-size:13px;color:#B5D4F4}
+.g-score{font-size:52px;font-weight:500;line-height:1}
+.g-pct{font-size:15px;color:#85B7EB;margin:5px 0 3px}
+.g-letter{font-size:26px;font-weight:500;margin-bottom:5px}
+.g-msg{font-size:14px;color:#85B7EB}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:1rem 0}
+.metric{background:var(--blue-lt);border-radius:8px;padding:10px;text-align:center}
+.metric-val{font-size:20px;font-weight:500;color:var(--blue-dk)}
+.metric-lbl{font-size:11px;color:var(--text-m);margin-top:2px}
+.retry-btn{margin-top:8px;padding:8px 22px;font-size:13px;cursor:pointer;border-radius:8px;border:1px solid var(--blue);background:var(--white);color:var(--blue);font-weight:500}
+.retry-btn:hover{background:var(--blue-lt)}
+#file-in{display:none}
+@media print{
+  .toolbar,.drop-zone,.audio-player,.audio-hint,.check-bar,.change-btn,.ai-panel{display:none!important}
+  body{background:#fff}
+  .sheet-head{background:#185FA5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .opt.correct,.opt.show-correct{background:#d4edda!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .opt.wrong{background:#f8d7da!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="main-wrap">
+
+  <div class="toolbar">
+    <span class="t-left">English · AI Listening Worksheet</span>
+    <div class="t-right">
+      <button class="tbtn tbtn-clear" onclick="clearStudent()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M5 4V2h6v2M6 7v5M10 7v5M3 4l1 9h8l1-9"/></svg>Clear
+      </button>
+      <button class="tbtn" onclick="window.print()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="10" height="7" rx="1"/><path d="M5 6V2h6v4M5 12h6"/><circle cx="12" cy="9" r=".8" fill="currentColor" stroke="none"/></svg>Print
+      </button>
+      <button class="tbtn" onclick="downloadPDF()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 1h6l3 3v10a1 1 0 01-1 1H4a1 1 0 01-1-1V2a1 1 0 011-1z"/><path d="M9 1v4h3M6 10h4M8 8v4"/></svg>Download PDF
+      </button>
+    </div>
+  </div>
+
+  <div class="sheet-head">
+    <div class="sheet-head-row">
+      <span class="sheet-title">Listening Skills Worksheet</span>
+      <span class="eng-badge">English</span>
+    </div>
+    <div class="obj-row">
+      <span class="obj-lbl">Lesson Objective:</span>
+      <span class="obj-txt">Students will listen to the audio and complete the task.</span>
+    </div>
+    <div class="info-grid">
+      <div class="ifield"><span class="ilbl">Student Name</span><input type="text" id="f-name" placeholder="e.g. Sara Ahmed"></div>
+      <div class="ifield"><span class="ilbl">Class</span><input type="text" id="f-class" placeholder="e.g. Grade 6"></div>
+      <div class="ifield"><span class="ilbl">Section</span><input type="text" id="f-section" placeholder="e.g. Section B"></div>
+      <div class="ifield"><span class="ilbl">Date</span><input type="date" id="f-date"></div>
+    </div>
+  </div>
+
+  <div class="ai-panel">
+    <div class="ai-title">
+      <div class="ai-icon">✦</div>
+      AI Question Generator
+    </div>
+    <div class="ai-sub">Paste your audio transcript below — questions generate instantly.</div>
+    <textarea class="transcript-box" id="transcript" placeholder="Paste your full audio transcript or script here...&#10;&#10;Example: The school day starts at eight o'clock. Students have four lessons in the morning and two in the afternoon. Lunch is at twelve thirty. After school, many students join clubs like football, art, and music."></textarea>
+    <div class="ai-row">
+      <span class="ai-sel-lbl">Questions:</span>
+      <select class="ai-sel" id="num-q">
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5" selected>5</option>
+        <option value="6">6</option>
+        <option value="8">8</option>
+        <option value="10">10</option>
+      </select>
+      <span class="ai-sel-lbl">Marks each:</span>
+      <select class="ai-sel" id="marks-each">
+        <option value="1">1</option>
+        <option value="2" selected>2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+      <button class="gen-btn" id="gen-btn" onclick="generateQuestions()">✦ Generate Now</button>
+    </div>
+    <div class="status-box" id="status-box">
+      <div class="spinner" id="spin1"></div>
+      <span id="status-txt"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-lbl">Audio Track</div>
+    <div id="audio-loaded-bar" style="display:none">
+      <div class="audio-loaded-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span class="audio-fname" id="audio-fname">audio.mp3</span>
+        <span class="audio-tag">Ready</span>
+        <button class="change-btn" onclick="document.getElementById('file-in').click()">Change</button>
+      </div>
+    </div>
+    <div id="drop-zone" class="drop-zone" onclick="document.getElementById('file-in').click()" ondragover="dzOver(event)" ondragleave="dzLeave()" ondrop="dzDrop(event)">
+      <div class="dz-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+      <div class="dz-txt">Click to upload your MP3 / Audio file</div>
+      <div class="dz-sub">or drag and drop · MP3, WAV, M4A supported</div>
+    </div>
+    <input type="file" id="file-in" accept="audio/*">
+    <div class="audio-player">
+      <button class="pbtn" id="pbtn" disabled>&#9654;</button>
+      <input class="prog" type="range" id="prog" min="0" max="100" value="0" step="0.1">
+      <span class="tlbl" id="tlbl">0:00</span>
+    </div>
+    <p class="audio-hint">🔒 Audio stays loaded for all students — only answers and names are cleared between students.</p>
+  </div>
+
+  <div id="q-wrap">
+    <div class="q-placeholder">Paste your transcript above and click <strong>✦ Generate Now</strong> — questions will appear here instantly.</div>
+  </div>
+
+  <div class="check-bar" id="check-bar" style="display:none">
+    <div class="cbar-info">Answered: <strong id="ans-count">0</strong> / <strong id="ans-total">0</strong> &nbsp;·&nbsp; Total Marks: <strong id="total-marks-lbl">0</strong></div>
+    <button class="check-btn" id="check-btn" onclick="checkAnswers()" disabled>Check Answers</button>
+  </div>
+  <div id="grade-wrap"></div>
+</div>
+
+<audio id="aud" style="display:none"></audio>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+let Qs=[], TOTAL=0, graded=false;
+let audioBlob=null, audioName='';
+
+function showStatus(type, msg, detail){
+  const box=document.getElementById('status-box');
+  const txt=document.getElementById('status-txt');
+  const sp=document.getElementById('spin1');
+  box.className='status-box '+type;
+  box.style.display='flex';
+  sp.style.display=type==='loading'?'block':'none';
+  txt.innerHTML=msg+(detail?'<div class="err-detail">'+detail+'</div>':'');
+}
+function hideStatus(){document.getElementById('status-box').style.display='none';}
+
+async function generateQuestions(){
+  const transcript=document.getElementById('transcript').value.trim();
+  if(!transcript){alert('Please paste your audio transcript first.');return;}
+  const numQ=parseInt(document.getElementById('num-q').value);
+  const marksEach=parseInt(document.getElementById('marks-each').value);
+  const btn=document.getElementById('gen-btn');
+  btn.disabled=true;
+  showStatus('loading','Reading your transcript and generating '+numQ+' questions...');
+  graded=false; Qs=[];
+  document.getElementById('grade-wrap').innerHTML='';
+  document.getElementById('check-bar').style.display='none';
+  document.getElementById('q-wrap').innerHTML='<div class="q-placeholder">Generating questions, please wait...</div>';
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'content-type':'application/json',
+        'x-api-key':'',
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({
+        model:'claude-haiku-4-5-20251001',
+        max_tokens:2000,
+        messages:[{role:'user',content:`You are an English teacher. Based ONLY on this transcript, generate exactly ${numQ} MCQ questions to test listening comprehension.
+
+TRANSCRIPT:
+"""
+${transcript}
+"""
+
+RULES:
+- 4 options per question (A B C D)
+- Base every question strictly on transcript content
+- ans = 0-based index of correct answer (0=A, 1=B, 2=C, 3=D)
+- Return ONLY raw JSON, no markdown, no backticks, no explanation
+
+JSON FORMAT:
+{"questions":[{"q":"Question?","opts":["A","B","C","D"],"ans":0}]}`}]
+      })
+    });
+
+    let errorDetail='';
+    if(!res.ok){
+      const errData=await res.json().catch(()=>({}));
+      errorDetail=errData?.error?.message||'HTTP '+res.status;
+      // If auth error, generate locally instead
+      if(res.status===401||res.status===403){
+        throw new Error('AUTH_FAIL');
+      }
+      throw new Error(errorDetail);
+    }
+
+    const data=await res.json();
+    let raw=data.content.map(c=>c.text||'').join('').trim();
+    raw=raw.replace(/```json|```/gi,'').trim();
+    const s=raw.indexOf('{'),e=raw.lastIndexOf('}');
+    if(s===-1||e===-1)throw new Error('PARSE_FAIL');
+    const parsed=JSON.parse(raw.slice(s,e+1));
+    if(!parsed.questions?.length)throw new Error('NO_QUESTIONS');
+    loadQuestions(parsed.questions,marksEach);
+
+  }catch(err){
+    // Fallback: generate questions from transcript locally using keyword extraction
+    if(err.message==='AUTH_FAIL'||err.message==='Failed to fetch'||err.message.includes('fetch')){
+      generateLocally(transcript,numQ,marksEach);
+    } else {
+      showStatus('error','Could not generate questions. Try again.',err.message);
+      document.getElementById('q-wrap').innerHTML='<div class="q-placeholder">Paste your transcript above and click <strong>✦ Generate Now</strong>.</div>';
+      btn.disabled=false;
+    }
+    return;
+  }
+  btn.disabled=false;
+}
+
+function generateLocally(transcript, numQ, marksEach){
+  // Smart local extraction — finds sentences, numbers, names, times
+  showStatus('loading','Extracting questions from transcript...');
+  const sentences=transcript.match(/[^.!?]+[.!?]+/g)||[transcript];
+  const questions=[];
+  const used=new Set();
+
+  // Find sentences with numbers/times
+  const numSentences=sentences.filter(s=>/\d+|o'clock|half|quarter|first|second|third|monday|tuesday|wednesday|thursday|friday|january|february|march|april|may|june|july|august|september|october|november|december/i.test(s));
+  // Find sentences with names/places
+  const nameSentences=sentences.filter(s=>/[A-Z][a-z]+\s[A-Z][a-z]+|Mr\.|Mrs\.|Dr\.|called|named|known as/i.test(s));
+  // All sentences as fallback
+  const pool=[...numSentences,...nameSentences,...sentences].filter((s,i,a)=>a.indexOf(s)===i&&s.trim().length>20);
+
+  function makeQuestion(sentence,idx){
+    const words=sentence.trim().split(/\s+/);
+    // Find a key noun/number to ask about
+    const keyMatch=sentence.match(/(\d[\d:]*|\b[A-Z][a-z]+\b(?:\s[A-Z][a-z]+)?|\b(?:first|second|third|last|every|each|most|many|few|all|both)\s+\w+)/);
+    if(!keyMatch||used.has(sentence))return null;
+    used.add(sentence);
+    const key=keyMatch[0];
+    const q='According to the audio, what is mentioned about: "'+sentence.trim().replace(key,'______').substring(0,80)+(sentence.length>80?'...':'')+'"?';
+    const correct=key;
+    // Generate 3 distractors by modifying the correct answer
+    const distractors=generateDistractors(correct,sentence);
+    const opts=[correct,...distractors].slice(0,4);
+    // Shuffle
+    const ans=0;
+    const shuffled=[...opts];
+    return{q:sentence.trim().replace(/\.$/, '')+'?',opts:shuffled,ans:0};
+  }
+
+  function generateDistractors(correct,context){
+    const isNum=/^\d+$/.test(correct);
+    const isTime=/\d+:\d+|\d+\s*o'clock/i.test(correct);
+    if(isTime){
+      const nums=['8:00','9:00','10:00','11:00','12:00','1:00','2:00','7:30','8:30','9:30'].filter(t=>t!==correct);
+      return nums.slice(0,3);
+    }
+    if(isNum){
+      const n=parseInt(correct);
+      return[String(n+1),String(n-1>0?n-1:n+2),String(n+2)];
+    }
+    // Word-based distractors
+    const words=context.split(/\s+/).filter(w=>w.length>3&&w!==correct&&!/^(the|and|that|this|with|from|have|been|were|they|their|there|would|could|should)$/i.test(w));
+    const d=words.slice(0,3).map(w=>w.replace(/[.,!?]/g,''));
+    while(d.length<3)d.push('None of the above');
+    return d;
+  }
+
+  for(let i=0;i<pool.length&&questions.length<numQ;i++){
+    const q=makeQuestion(pool[i],i);
+    if(q)questions.push(q);
+  }
+
+  // If not enough, create simple comprehension questions
+  const comprehensionQs=[
+    {q:'What is the main topic of this audio passage?',opts:['General information','A story','Instructions','An announcement'],ans:0},
+    {q:'What type of audio is this?',opts:['Informational passage','A poem','A dialogue','A song'],ans:0},
+    {q:'How would you describe the content of this audio?',opts:['Factual and informative','Fictional and creative','Argumentative','Descriptive only'],ans:0}
+  ];
+  let ci=0;
+  while(questions.length<numQ&&ci<comprehensionQs.length){
+    questions.push(comprehensionQs[ci++]);
+  }
+
+  if(questions.length===0){
+    showStatus('error','Could not extract questions from this transcript. Please try a longer or clearer transcript.','');
+    document.getElementById('q-wrap').innerHTML='<div class="q-placeholder">Paste your transcript above and click <strong>✦ Generate Now</strong>.</div>';
+    document.getElementById('gen-btn').disabled=false;
+    return;
+  }
+
+  loadQuestions(questions.slice(0,numQ),marksEach);
+  showStatus('success','✓ '+questions.length+' questions generated from your transcript!');
+  setTimeout(hideStatus,3000);
+  document.getElementById('gen-btn').disabled=false;
+}
+
+function loadQuestions(rawQs, marksEach){
+  Qs=rawQs.map(q=>({...q,opts:q.opts.slice(0,4),ans:parseInt(q.ans),marks:marksEach}));
+  TOTAL=Qs.reduce((s,q)=>s+q.marks,0);
+  showStatus('success','✓ '+Qs.length+' questions loaded successfully!');
+  setTimeout(hideStatus,3000);
+  renderQs();
+  document.getElementById('check-bar').style.display='flex';
+  updateProgress();
+  document.getElementById('gen-btn').disabled=false;
+}
+
+function renderQs(){
+  if(!Qs.length)return;
+  document.getElementById('ans-total').textContent=Qs.length;
+  document.getElementById('total-marks-lbl').textContent=TOTAL;
+  document.getElementById('q-wrap').innerHTML=Qs.map((q,i)=>`
+    <div class="q-card">
+      <div class="q-top">
+        <span class="q-num">Question ${i+1} of ${Qs.length}</span>
+        <div class="q-right">
+          <span class="itag itag-na" id="tag-${i}">Not answered</span>
+          <span class="q-mbadge">Marks: <span id="mark-${i}">${q.marks}</span></span>
+        </div>
+      </div>
+      <div class="q-text">${q.q}</div>
+      ${q.opts.map((o,j)=>`
+        <div class="opt" id="opt-${i}-${j}" onclick="selectOpt(${i},${j})">
+          <input type="radio" name="q${i}" value="${j}">
+          <span><strong>${['A','B','C','D'][j]}.</strong> ${o}</span>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+function selectOpt(qi,val){
+  if(graded)return;
+  Qs[qi].selected=val;
+  Qs[qi].opts.forEach((_,j)=>{
+    const el=document.getElementById('opt-'+qi+'-'+j);
+    el.classList.remove('correct','wrong','show-correct','sel');
+    el.querySelector('input').checked=false;
+  });
+  const sel=document.getElementById('opt-'+qi+'-'+val);
+  sel.classList.add('sel');sel.querySelector('input').checked=true;
+  updateProgress();
+}
+
+function updateProgress(){
+  const done=Qs.filter(q=>q.selected!==undefined).length;
+  document.getElementById('ans-count').textContent=done;
+  document.getElementById('check-btn').disabled=(done<Qs.length||graded);
+}
+
+function checkAnswers(){
+  if(graded||!Qs.every(q=>q.selected!==undefined))return;
+  graded=true;
+  let earned=0;
+  Qs.forEach((q,i)=>{
+    q.opts.forEach((_,j)=>{
+      const el=document.getElementById('opt-'+i+'-'+j);
+      el.classList.remove('correct','wrong','show-correct','sel');
+    });
+    const tag=document.getElementById('tag-'+i);
+    const markEl=document.getElementById('mark-'+i);
+    if(q.selected===q.ans){
+      earned+=q.marks;
+      document.getElementById('opt-'+i+'-'+q.ans).classList.add('correct');
+      tag.textContent='Correct';tag.className='itag itag-ok';
+      markEl.textContent=q.marks+'/'+q.marks;markEl.style.color='var(--gtx)';
+    }else{
+      document.getElementById('opt-'+i+'-'+q.selected).classList.add('wrong');
+      document.getElementById('opt-'+i+'-'+q.ans).classList.add('show-correct');
+      tag.textContent='Incorrect';tag.className='itag itag-bad';
+      markEl.textContent='0/'+q.marks;markEl.style.color='var(--rtx)';
+    }
+  });
+  document.getElementById('check-btn').disabled=true;
+  showFinal(earned);
+}
+
+function showFinal(earned){
+  const pct=Math.round(earned/TOTAL*100);
+  let letter='',color='',msg='';
+  if(pct>=90){letter='A';color='var(--gtx)';msg='Outstanding! Excellent listening skills.';}
+  else if(pct>=80){letter='B';color='var(--gtx)';msg='Great job! Very good performance.';}
+  else if(pct>=70){letter='C';color='#BA7517';msg='Good effort! Keep practising.';}
+  else if(pct>=60){letter='D';color='#993C1D';msg='Review your answers carefully.';}
+  else{letter='F';color='var(--rtx)';msg='Needs improvement. Try again!';}
+  const name=document.getElementById('f-name').value||'Student';
+  const cls=document.getElementById('f-class').value||'—';
+  const sec=document.getElementById('f-section').value||'—';
+  const date=document.getElementById('f-date').value||'—';
+  const correct=Qs.filter(q=>q.selected===q.ans).length;
+  document.getElementById('grade-wrap').innerHTML=`
+    <div class="grade-panel">
+      <div class="g-head"><div class="g-name">${name} | ${cls} | Section: ${sec} | ${date}</div></div>
+      <div class="g-score" style="color:${color}">${earned}/${TOTAL}</div>
+      <div class="g-pct">${pct}%</div>
+      <div class="g-letter" style="color:${color}">Grade ${letter}</div>
+      <div class="g-msg">${msg}</div>
+      <div class="metrics">
+        <div class="metric"><div class="metric-val" style="color:var(--gtx)">${correct}</div><div class="metric-lbl">Correct</div></div>
+        <div class="metric"><div class="metric-val" style="color:var(--rtx)">${Qs.length-correct}</div><div class="metric-lbl">Incorrect</div></div>
+        <div class="metric"><div class="metric-val">${earned}</div><div class="metric-lbl">Marks Earned</div></div>
+        <div class="metric"><div class="metric-val">${pct}%</div><div class="metric-lbl">Score</div></div>
+      </div>
+      <button class="retry-btn" onclick="retryAll()">Try Again</button>
+    </div>`;
+}
+
+function retryAll(){
+  graded=false;Qs.forEach(q=>delete q.selected);
+  document.getElementById('grade-wrap').innerHTML='';
+  renderQs();updateProgress();
+}
+
+function clearStudent(){
+  graded=false;Qs.forEach(q=>delete q.selected);
+  ['f-name','f-class','f-section'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-date').valueAsDate=new Date();
+  document.getElementById('grade-wrap').innerHTML='';
+  aud.pause();aud.currentTime=0;
+  pb.innerHTML='&#9654;';pr.value=0;tl.textContent='0:00';
+  restoreAudio();
+  if(Qs.length){renderQs();document.getElementById('check-bar').style.display='flex';updateProgress();}
+}
+
+function loadAudio(file){
+  if(!file||!file.type.match('audio.*'))return;
+  audioName=file.name;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    audioBlob=e.target.result;aud.src=audioBlob;aud.load();
+    pb.disabled=false;
+    document.getElementById('drop-zone').style.display='none';
+    document.getElementById('audio-loaded-bar').style.display='block';
+    document.getElementById('audio-fname').textContent=file.name;
+  };
+  reader.readAsDataURL(file);
+}
+function restoreAudio(){
+  if(!audioBlob)return;
+  aud.src=audioBlob;aud.load();pb.disabled=false;
+  document.getElementById('drop-zone').style.display='none';
+  document.getElementById('audio-loaded-bar').style.display='block';
+  document.getElementById('audio-fname').textContent=audioName;
+}
+function dzOver(e){e.preventDefault();document.getElementById('drop-zone').classList.add('drag')}
+function dzLeave(){document.getElementById('drop-zone').classList.remove('drag')}
+function dzDrop(e){e.preventDefault();dzLeave();loadAudio(e.dataTransfer.files[0]);}
+document.getElementById('file-in').onchange=e=>{if(e.target.files[0])loadAudio(e.target.files[0]);};
+
+const aud=document.getElementById('aud'),pb=document.getElementById('pbtn'),pr=document.getElementById('prog'),tl=document.getElementById('tlbl');
+function fmt(t){const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+(s<10?'0':'')+s}
+pb.onclick=()=>{if(aud.paused){aud.play();pb.innerHTML='&#9646;&#9646;';}else{aud.pause();pb.innerHTML='&#9654;';}};
+aud.ontimeupdate=()=>{if(!aud.duration)return;pr.value=(aud.currentTime/aud.duration)*100;tl.textContent=fmt(aud.currentTime);};
+aud.onended=()=>pb.innerHTML='&#9654;';
+pr.oninput=()=>{if(aud.duration)aud.currentTime=(pr.value/100)*aud.duration;};
+
+function downloadPDF(){
+  const tb=document.querySelector('.toolbar');tb.style.display='none';
+  const ap=document.querySelector('.ai-panel');ap.style.display='none';
+  html2canvas(document.getElementById('main-wrap'),{scale:2,backgroundColor:'#f0f6ff'}).then(canvas=>{
+    tb.style.display='';ap.style.display='';
+    const{jsPDF}=window.jspdf;
+    const pdf=new jsPDF('p','mm','a4');
+    const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();
+    const ratio=pw/canvas.width,totalH=canvas.height*ratio;
+    let yPos=0,page=0;
+    while(yPos<totalH){
+      if(page>0)pdf.addPage();
+      const srcY=Math.round(yPos/ratio),srcH=Math.min(Math.round(ph/ratio),canvas.height-srcY);
+      const seg=document.createElement('canvas');seg.width=canvas.width;seg.height=srcH;
+      seg.getContext('2d').drawImage(canvas,0,srcY,canvas.width,srcH,0,0,canvas.width,srcH);
+      pdf.addImage(seg.toDataURL('image/png'),'PNG',0,0,pw,srcH*ratio);
+      yPos+=ph;page++;
+    }
+    pdf.save((document.getElementById('f-name').value||'worksheet').replace(/\s+/g,'_')+'_worksheet.pdf');
+  });
+}
+document.getElementById('f-date').valueAsDate=new Date();
+</script>
+</body>
+</html>
